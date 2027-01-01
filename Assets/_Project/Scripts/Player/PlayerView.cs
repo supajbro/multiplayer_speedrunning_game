@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace Project.Player
 {
@@ -6,7 +6,8 @@ namespace Project.Player
     {
         public PlayerControllerSettings settings;
         public Transform body, pack, weaponSocket, leftHand, rightHand, aimOrigin;
-        public Transform[] targets;
+        public Transform[] targets, anchors;
+        public RunnerAnimation runner;
         public Renderer[] balloons;
         public LineRenderer[] strings;
         public Transform lens;
@@ -16,6 +17,20 @@ namespace Project.Player
         static readonly int Tint = Shader.PropertyToID("_BaseColor");
         Vector3 lag, velocity;
         float phase;
+
+        // Follow the sockets after Unity has evaluated the current animation.
+        void LateUpdate()
+        {
+            for (int i = 0; i < targets.Length; i++)
+            {
+                if (!strings[i].enabled) continue;
+                Vector3 start = runner ? anchors[i].position : pack.position;
+                Vector3 end = targets[i].position;
+                if (runner) targets[i].up = end - start;
+                strings[i].SetPosition(0, start);
+                strings[i].SetPosition(1, end);
+            }
+        }
 
         void Awake()
         {
@@ -31,8 +46,8 @@ namespace Project.Player
         {
             transform.SetPositionAndRotation(feet, rotation);
             var c = settings;
-            float scale = state.low ? c.lowHeight / c.height : 1;
-            body.localScale = new Vector3(1, scale, 1);
+            if (runner) runner.Present(state, dt);
+            else body.localScale = new Vector3(1, state.low ? c.lowHeight / c.height : 1, 1);
             aimOrigin.rotation = Quaternion.LookRotation(state.aim);
             Vector3 goal = Vector3.ClampMagnitude(-state.velocity * c.trail, c.maxTrail);
             // Implicit spring remains stable during long render frames.
@@ -44,11 +59,10 @@ namespace Project.Player
                 bool visible = i < state.balloons;
                 balloons[i].enabled = strings[i].enabled = visible;
                 Vector3 pos = transform.TransformPoint(rest[i]) + lag + Vector3.up *
-                    (Mathf.Sin(phase + i * 2 * Mathf.PI / targets.Length) * c.bob - (1 - scale) * c.height);
+                    (Mathf.Sin(phase + i * 2 * Mathf.PI / targets.Length) * c.bob - (state.low ? c.height - c.lowHeight : 0));
                 targets[i].position = pos;
                 if (!visible) continue;
-                strings[i].SetPosition(0, pack.position);
-                strings[i].SetPosition(1, pos);
+
                 Vector3 relative = lens.InverseTransformPoint(pos);
                 float axis = new Vector2(relative.x, relative.y).magnitude;
                 float alpha = Mathf.Clamp01(Mathf.Min(relative.magnitude / c.fadeDepth, axis / c.fadeRadius));

@@ -77,6 +77,10 @@ namespace Project.Player.Editor
 
         static GameObject Player(PlayerControllerSettings c)
         {
+            // Rebuilding the test course must preserve the authored runner and its animation rig.
+            var existing = AssetDatabase.LoadAssetAtPath<GameObject>(Folder + "Runner.prefab");
+            if (existing) return existing;
+
             var root = new GameObject("Runner");
             root.layer = 2;
             var motor = root.AddComponent<PlayerMotor>();

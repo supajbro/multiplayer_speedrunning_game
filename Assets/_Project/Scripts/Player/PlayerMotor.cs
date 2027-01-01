@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 
 namespace Project.Player
 {
@@ -10,6 +10,7 @@ namespace Project.Player
         public CapsuleCollider capsule;
         public CoursePlatform[] platforms;
         public Transform spawn;
+        public event System.Action Respawned;
         MovementState s, initial;
         readonly Collider[] overlaps = new Collider[16];
         static readonly Vector3 Up = Vector3.up;
@@ -65,6 +66,7 @@ namespace Project.Player
                 s.balloons = balloons.Count;
                 s.respawnedEmpty = s.balloons == 0;
                 Sync();
+                if (!replay) Respawned?.Invoke();
                 return;
             }
 
