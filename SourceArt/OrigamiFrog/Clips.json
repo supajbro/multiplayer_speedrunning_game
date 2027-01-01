@@ -1,0 +1,258 @@
+{
+  "Idle": {
+    "frames": 109,
+    "loop": true
+  },
+  "Idle_LookAround": {
+    "frames": 117,
+    "loop": true
+  },
+  "Idle_Stretch": {
+    "frames": 93,
+    "loop": true
+  },
+  "RaceReady": {
+    "frames": 39,
+    "loop": true
+  },
+  "RaceStart": {
+    "frames": 13,
+    "loop": false
+  },
+  "Walk": {
+    "frames": 33,
+    "loop": true
+  },
+  "Jog": {
+    "frames": 23,
+    "loop": true
+  },
+  "Run": {
+    "frames": 19,
+    "loop": true
+  },
+  "Sprint": {
+    "frames": 17,
+    "loop": true
+  },
+  "Sprint_Fast": {
+    "frames": 13,
+    "loop": true
+  },
+  "Run_TurnLeft": {
+    "frames": 19,
+    "loop": true
+  },
+  "Run_TurnRight": {
+    "frames": 19,
+    "loop": true
+  },
+  "Run_Backwards": {
+    "frames": 23,
+    "loop": true
+  },
+  "Strafe_Left": {
+    "frames": 21,
+    "loop": true
+  },
+  "Strafe_Right": {
+    "frames": 21,
+    "loop": true
+  },
+  "Strafe_ForwardLeft": {
+    "frames": 21,
+    "loop": true
+  },
+  "Strafe_ForwardRight": {
+    "frames": 21,
+    "loop": true
+  },
+  "Strafe_BackwardLeft": {
+    "frames": 21,
+    "loop": true
+  },
+  "Strafe_BackwardRight": {
+    "frames": 21,
+    "loop": true
+  },
+  "Run_Start": {
+    "frames": 11,
+    "loop": false
+  },
+  "Run_Stop": {
+    "frames": 15,
+    "loop": false
+  },
+  "Jump_Start": {
+    "frames": 8,
+    "loop": false
+  },
+  "Jump_Rise": {
+    "frames": 14,
+    "loop": false
+  },
+  "Jump_Apex": {
+    "frames": 11,
+    "loop": false
+  },
+  "Fall": {
+    "frames": 31,
+    "loop": true
+  },
+  "Fall_Fast": {
+    "frames": 21,
+    "loop": true
+  },
+  "Fall_Float": {
+    "frames": 55,
+    "loop": true
+  },
+  "Fall_NoBalloons": {
+    "frames": 17,
+    "loop": true
+  },
+  "Land_Light": {
+    "frames": 9,
+    "loop": false
+  },
+  "Land_Heavy": {
+    "frames": 16,
+    "loop": false
+  },
+  "Land_Running": {
+    "frames": 10,
+    "loop": false
+  },
+  "Slide_Enter": {
+    "frames": 10,
+    "loop": false
+  },
+  "Slide_Loop": {
+    "frames": 25,
+    "loop": true
+  },
+  "Slide_Exit": {
+    "frames": 11,
+    "loop": false
+  },
+  "Slide_Jump": {
+    "frames": 10,
+    "loop": false
+  },
+  "Slide_Downhill": {
+    "frames": 29,
+    "loop": true
+  },
+  "Dive_Start": {
+    "frames": 11,
+    "loop": false
+  },
+  "Dive_Loop": {
+    "frames": 21,
+    "loop": true
+  },
+  "Dive_Land": {
+    "frames": 13,
+    "loop": false
+  },
+  "Dive_ToSlide": {
+    "frames": 13,
+    "loop": false
+  },
+  "WallContact_Left": {
+    "frames": 10,
+    "loop": false
+  },
+  "WallJump_Left": {
+    "frames": 13,
+    "loop": false
+  },
+  "WallContact_Right": {
+    "frames": 10,
+    "loop": false
+  },
+  "WallJump_Right": {
+    "frames": 13,
+    "loop": false
+  },
+  "Weapon_Idle": {
+    "frames": 61,
+    "loop": true
+  },
+  "Weapon_Aim": {
+    "frames": 46,
+    "loop": true
+  },
+  "Weapon_Fire": {
+    "frames": 9,
+    "loop": false
+  },
+  "Weapon_FireBackwards": {
+    "frames": 17,
+    "loop": false
+  },
+  "Weapon_Equip": {
+    "frames": 17,
+    "loop": false
+  },
+  "Weapon_Unequip": {
+    "frames": 16,
+    "loop": false
+  },
+  "Weapon_Reload": {
+    "frames": 39,
+    "loop": false
+  },
+  "Weapon_AimUp": {
+    "frames": 35,
+    "loop": true
+  },
+  "Weapon_AimDown": {
+    "frames": 35,
+    "loop": true
+  },
+  "BalloonPop_Reaction": {
+    "frames": 18,
+    "loop": false
+  },
+  "Hit_Front": {
+    "frames": 12,
+    "loop": false
+  },
+  "Hit_Back": {
+    "frames": 12,
+    "loop": false
+  },
+  "Hit_Left": {
+    "frames": 12,
+    "loop": false
+  },
+  "Hit_Right": {
+    "frames": 12,
+    "loop": false
+  },
+  "Stumble": {
+    "frames": 23,
+    "loop": false
+  },
+  "Knockdown": {
+    "frames": 20,
+    "loop": false
+  },
+  "GetUp": {
+    "frames": 32,
+    "loop": false
+  },
+  "Respawn": {
+    "frames": 27,
+    "loop": false
+  },
+  "Victory": {
+    "frames": 79,
+    "loop": false
+  },
+  "Defeat": {
+    "frames": 58,
+    "loop": false
+  }
+}

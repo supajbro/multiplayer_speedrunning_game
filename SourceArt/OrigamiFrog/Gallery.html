@@ -1,0 +1,276 @@
+﻿<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Origami Frog • Animation library</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#102137;color:#f7f5ea;font:16px system-ui}main{max-width:1180px;margin:auto;padding:3vw}header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap}h1{font-size:clamp(32px,5vw,62px);letter-spacing:-.06em;margin:.25em 0}small{color:#89e59a;font-weight:650;letter-spacing:.08em}nav{display:flex;gap:8px;flex-wrap:wrap;padding:14px 0 24px}button{border:0;cursor:pointer;border-radius:6px;padding:9px 15px;font:inherit;font-weight:600;color:#e4ebf2;background:#263e57}button:hover,button.on{background:#90eb99;color:#102137}section{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(235px,100%),1fr))}article{background:#1e3450;border-radius:9px;overflow:hidden}figure{margin:0;aspect-ratio:1.03;background-size:400% 400%}img{display:block;width:100%}p{margin:10px 12px 14px}span{color:#b4c5db;font-size:13px}a{color:inherit}footer{color:#bdcedd;margin:22px 0;line-height:1.6}
+</style><main><header><h1>Origami Frog</h1><small>64 ACTIONS &nbsp; / &nbsp; 30 FPS</small></header><nav></nav><section></section><footer></footer></main>
+<script>
+const clips=Object.entries({
+  "Idle": {
+    "frames": 109,
+    "loop": true
+  },
+  "Idle_LookAround": {
+    "frames": 117,
+    "loop": true
+  },
+  "Idle_Stretch": {
+    "frames": 93,
+    "loop": true
+  },
+  "RaceReady": {
+    "frames": 39,
+    "loop": true
+  },
+  "RaceStart": {
+    "frames": 13,
+    "loop": false
+  },
+  "Walk": {
+    "frames": 33,
+    "loop": true
+  },
+  "Jog": {
+    "frames": 23,
+    "loop": true
+  },
+  "Run": {
+    "frames": 19,
+    "loop": true
+  },
+  "Sprint": {
+    "frames": 17,
+    "loop": true
+  },
+  "Sprint_Fast": {
+    "frames": 13,
+    "loop": true
+  },
+  "Run_TurnLeft": {
+    "frames": 19,
+    "loop": true
+  },
+  "Run_TurnRight": {
+    "frames": 19,
+    "loop": true
+  },
+  "Run_Backwards": {
+    "frames": 23,
+    "loop": true
+  },
+  "Strafe_Left": {
+    "frames": 21,
+    "loop": true
+  },
+  "Strafe_Right": {
+    "frames": 21,
+    "loop": true
+  },
+  "Strafe_ForwardLeft": {
+    "frames": 21,
+    "loop": true
+  },
+  "Strafe_ForwardRight": {
+    "frames": 21,
+    "loop": true
+  },
+  "Strafe_BackwardLeft": {
+    "frames": 21,
+    "loop": true
+  },
+  "Strafe_BackwardRight": {
+    "frames": 21,
+    "loop": true
+  },
+  "Run_Start": {
+    "frames": 11,
+    "loop": false
+  },
+  "Run_Stop": {
+    "frames": 15,
+    "loop": false
+  },
+  "Jump_Start": {
+    "frames": 8,
+    "loop": false
+  },
+  "Jump_Rise": {
+    "frames": 14,
+    "loop": false
+  },
+  "Jump_Apex": {
+    "frames": 11,
+    "loop": false
+  },
+  "Fall": {
+    "frames": 31,
+    "loop": true
+  },
+  "Fall_Fast": {
+    "frames": 21,
+    "loop": true
+  },
+  "Fall_Float": {
+    "frames": 55,
+    "loop": true
+  },
+  "Fall_NoBalloons": {
+    "frames": 17,
+    "loop": true
+  },
+  "Land_Light": {
+    "frames": 9,
+    "loop": false
+  },
+  "Land_Heavy": {
+    "frames": 16,
+    "loop": false
+  },
+  "Land_Running": {
+    "frames": 10,
+    "loop": false
+  },
+  "Slide_Enter": {
+    "frames": 10,
+    "loop": false
+  },
+  "Slide_Loop": {
+    "frames": 25,
+    "loop": true
+  },
+  "Slide_Exit": {
+    "frames": 11,
+    "loop": false
+  },
+  "Slide_Jump": {
+    "frames": 10,
+    "loop": false
+  },
+  "Slide_Downhill": {
+    "frames": 29,
+    "loop": true
+  },
+  "Dive_Start": {
+    "frames": 11,
+    "loop": false
+  },
+  "Dive_Loop": {
+    "frames": 21,
+    "loop": true
+  },
+  "Dive_Land": {
+    "frames": 13,
+    "loop": false
+  },
+  "Dive_ToSlide": {
+    "frames": 13,
+    "loop": false
+  },
+  "WallContact_Left": {
+    "frames": 10,
+    "loop": false
+  },
+  "WallJump_Left": {
+    "frames": 13,
+    "loop": false
+  },
+  "WallContact_Right": {
+    "frames": 10,
+    "loop": false
+  },
+  "WallJump_Right": {
+    "frames": 13,
+    "loop": false
+  },
+  "Weapon_Idle": {
+    "frames": 61,
+    "loop": true
+  },
+  "Weapon_Aim": {
+    "frames": 46,
+    "loop": true
+  },
+  "Weapon_Fire": {
+    "frames": 9,
+    "loop": false
+  },
+  "Weapon_FireBackwards": {
+    "frames": 17,
+    "loop": false
+  },
+  "Weapon_Equip": {
+    "frames": 17,
+    "loop": false
+  },
+  "Weapon_Unequip": {
+    "frames": 16,
+    "loop": false
+  },
+  "Weapon_Reload": {
+    "frames": 39,
+    "loop": false
+  },
+  "Weapon_AimUp": {
+    "frames": 35,
+    "loop": true
+  },
+  "Weapon_AimDown": {
+    "frames": 35,
+    "loop": true
+  },
+  "BalloonPop_Reaction": {
+    "frames": 18,
+    "loop": false
+  },
+  "Hit_Front": {
+    "frames": 12,
+    "loop": false
+  },
+  "Hit_Back": {
+    "frames": 12,
+    "loop": false
+  },
+  "Hit_Left": {
+    "frames": 12,
+    "loop": false
+  },
+  "Hit_Right": {
+    "frames": 12,
+    "loop": false
+  },
+  "Stumble": {
+    "frames": 23,
+    "loop": false
+  },
+  "Knockdown": {
+    "frames": 20,
+    "loop": false
+  },
+  "GetUp": {
+    "frames": 32,
+    "loop": false
+  },
+  "Respawn": {
+    "frames": 27,
+    "loop": false
+  },
+  "Victory": {
+    "frames": 79,
+    "loop": false
+  },
+  "Defeat": {
+    "frames": 58,
+    "loop": false
+  }
+}),nav=document.querySelector('nav'),grid=document.querySelector('section'),foot=document.querySelector('footer');
+function show(i){
+ [...nav.children].forEach((b,j)=>b.classList.toggle('on',i===j));
+ grid.innerHTML='';foot.textContent='';
+ if(!i){
+ grid.innerHTML='<article><a href="Launch.png"><img src="Launch.png"></a></article><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start">'+['Front','Side','Rear','Quarter'].map(n=>'<article><a href="'+n+'.png"><img src="'+n+'.png"></a><p>'+n+'</p></article>').join('')+'</div>';foot.textContent='Select a render to open the full image. The balloons, cords and pistol are staged for the action render.';return}
+ if(i===5){grid.innerHTML='<img src="Faces.png">';foot.textContent='Top row — Blink, Happy, Angry, Surprised. Bottom row — Worried, Smirk, Hurt, Dizzy.';return}
+ clips.slice(16*(i-1),16*i).forEach(([name,a],j)=>{grid.innerHTML+='<article><figure style="background-image:url(Sheet'+i+'.png);background-position:'+((j%4)*100/3)+'% '+(Math.floor(j/4)*100/3)+'%"></figure><p>'+name+'<br><span>'+((a.frames-1)/30).toFixed(2)+' s &nbsp; · &nbsp; '+(a.loop?'Loop':'One shot')+'</span></p></article>'})
+ foot.innerHTML='Representative poses &nbsp; / &nbsp; <a href="Sheet'+i+'.png">Open full contact sheet</a>';
+}
+['Character','01 – 16','17 – 32','33 – 48','49 – 64','Expressions'].forEach((n,i)=>{let b=document.createElement('button');b.textContent=n;b.onclick=()=>show(i);nav.append(b)});show(0);
+</script></html>
+
