@@ -2,12 +2,22 @@
 
 Use this guide for race tracks and movement challenges in `Assets/_Project/Scenes/`. Keep [PlayerMovementTest](Assets/_Project/Scenes/PlayerMovementTest.unity) available for isolated movement tests. Build a new track in its own scene unless revising an existing one.
 
+## Design for racing and dart fights
+
+Build around one shared racing line for all balloon counts. Keep the pack close enough to challenge the runner ahead while facing down the course. Give players room to pass, dodge, or take the opposite wall while keeping rival balloons in view. A race should offer repeat chances to shoot between checkpoints, including after the opening sprint.
+
+Every race course must change direction. Sketch the centreline in plan view before building. Rotate sectors or bend the shared path through landmarks so that the start, checkpoints and finish never form a single straight run. Show the outgoing direction before each turn. Keep enough space to steer after a fast landing, and align the respawn view, bot steering and placement calculations with the route.
+
+Treat each shortcut as a small route with a recognisable entrance, its own movement sequence and a clear exit. Time it from the same approach through the next shared deck, including setup and braking. A parallel beam that saves only a fraction of a second is a weak shortcut. Reward a difficult input, a narrow landing or a well-timed dive with a faster exit. Return the cut to the same landing or next obstacle, with a clear view between routes where possible. Avoid continuous parallel tracks, tall dividers and isolated paths for each balloon count. Vary how players tackle the same obstacle with speed, extra lift or a wall kick.
+
+For a standard race, aim for about 60 seconds on the normal line and about 45 seconds with skilled execution. Time from GO to finish, excluding the countdown. Check both with the starting balloon count and ordinary controls. Record the effect of other counts, combat and falls separately. Validate the pace with human runs when available.
+
 ## Design a sector
 
-1. Sketch the four start positions, the next checkpoint and the recovery path first. Draw each route from the previous landing through the next turn. A jump that works from a standing start can fail at racing speed.
+1. Sketch the four start positions, shared route, firing opportunities, next checkpoint and recovery path first. Draw each route from the previous landing through the next turn. A jump that works from a standing start can fail at racing speed.
 2. Give each split a visible choice before the takeoff. Show the destination, the relevant obstacle and where a miss leads. Use signs, shapes and edge markings alongside colour. Keep arrows and paint free of collision.
-3. Give each balloon profile a reason to exist across the course. Routes may overlap. Leave room for skilled players to cross between them or find faster combinations.
-4. Rejoin routes at visible timing lines. Keep players in sight across elevations where practical. Allow four runners to enter the opening straight and pass through merges without a single compulsory precision lane.
+3. Make the main route viable after losing a balloon. Give each profile a local advantage and leave space to change lines without leaving the pack.
+4. Rejoin before the timing line. Give players a readable, open approach to each merge and a stretch of shared running afterwards. Allow four runners to enter the opening straight and pass through merges without a single compulsory precision lane.
 5. Place the next decision far enough beyond the landing for the runner to steer and the camera to settle. Check the fastest approach, including momentum from the previous sector.
 
 | Route cue | Favoured profile | Design opportunity | Failure or alternate line |
@@ -16,7 +26,7 @@ Use this guide for race tracks and movement challenges in `Assets/_Project/Scene
 | Amber / technical | 2 balloons | Offset balconies, wall kicks, chained landings | Lower platform feeding back into the race |
 | Blue / roofs | 3 balloons | High ledges, long gaps, elevated corner cuts | Drop to a playable lower route |
 
-These are route preferences. A raised ledge can reward extra balloons while still allowing an expert wall kick. Test alternative solutions before blocking them. Preserve shortcuts that reward execution and still cross the required gates in order.
+Use these cues for individual moves or short cuts along the shared route. A raised ledge can reward extra balloons while still allowing an expert wall kick. Test alternative solutions before blocking them. Preserve shortcuts that reward execution and still cross the required gates in order.
 
 ## Size jumps from the active controller
 
@@ -75,23 +85,44 @@ For each track, document its sector axes, ordered gates, valid routes, spawn pos
 
 ### Sky Drift
 
-- [SkyDrift](Assets/_Project/Scenes/SkyDrift.unity) runs along world +Z. Lift Off, Double Drift and Summit start at Z 0, 124 and 268. Cross each timing line in order at Z 124, 268 and 434. The first two gates respawn at X 0, Y 0.015. The four grid slots are at Z 4, Y 0.015 and X −4.5, −1.5, 1.5 (player) and 4.5. The race uses the same gate bounds, countdown, standings and T restart as Rooftop Rush.
-- With `skyCourse` enabled, [SkyRoute](Assets/_Project/Scripts/Player/SkyRoute.cs) supplies bot steering and three optional pickups per sector at local Z 18, Y 0, X −15, −3 and 15. Sprint takes red (X −12), Kick amber (0) and Glide blue (12). Switch lanes on the wide merge decks. The lower red ledge also offers a way around the higher climbs after losing balloons.
-- Enter a 4.04 m wide shaft, jump beside a striped wall and press jump again to kick across. Chain off the opposite face for more height. A missed climb has a flat floor to retry on. The first crest is at local Z 44. Jump just before the white lip near Z 61 onto a striped crown at Z 74. Double Drift adds another crown 16, 19 or 22 m ahead depending on lane. Summit adds a second climb to a crest at Z 128. Missing the floating decks costs a fall and the normal respawn delay.
-- Only the flat, marked 10 m diameter caps carry [BalloonCrown](Assets/_Project/Scripts/Player/BalloonCrown.cs). Envelopes, baskets, clouds and distant balloons are scenery. A landing automatically preserves horizontal velocity and launches at `sqrt(2 × riseGravity × height)` for 5, 8 or 11 m of rise with one, two or three active balloons. No jump hold is required. Midair balloon loss changes subsequent gravity. Zero balloons starts the standard countdown. Ordinary surfaces and jump profiles are unchanged.
-- Bots jump at Z 31, kick near Z 36 and ease off before takeoff at Z 59. Carrying full wall speed to the lip can overshoot the first balloon, especially on blue. The final climb repeats the wall sequence 84 m farther on. A bot making less than half a metre of forward progress in two seconds retries from its spawn.
-- In headless motor runs each profile cleared four wall kicks and four bounces without misses or resets, and each cleared both checkpoint starts from rest. Red has the fastest clean time over equal distances, but one dart can cost a respawn. All nine pickups had ground. Measured rises were 5, 8 and 11 m above resting foot height. Popping one of three balloons just before a regular or diving landing produced the two-balloon launch in both cases.
+[SkyDrift](Assets/_Project/Scenes/SkyDrift.unity) follows three sector frames. Local +Z points along the sector and X measures lateral offset. Each new frame starts at the previous gate. The four grid slots are at Z 4, Y 0.015 and X −4.5, −1.5, 1.5 (player) and 4.5. Take the gates in order at local X 0, Y 0.015. Gate bounds, ranking by gate and remaining local Z, countdown and T restart follow Rooftop Rush. At checkpoint respawn the player camera turns to the next heading.
 
-| Bot | Lift Off | Double Drift | Summit | Full run |
+| Sector | World yaw | Fork Z | Main bend X | Gate Z | Exit |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Lift Off | 0° | 124 | +14 | 184 | Checkpoint 1, turn 17° right |
+| Double Drift | +17° | 144 | −16 | 204 | Checkpoint 2, turn 22° left |
+| Summit | −5° | 166 | +15 | 226 | Finish |
+
+- All counts share the 16 m decks, 6.04 m wall corridors and four main crowns. Jump beside a striped face and kick across to clear the 3.7 m rise at Z 44. Missed kicks have a retry floor. Ease off on the launch deck if carrying wall speed. Jump near Z 59 to the crown at Z 74. Double Drift adds a second crown at Z 92.6. Summit repeats the climb 84 m farther on at Z 128.
+- [SkyRoute](Assets/_Project/Scripts/Player/SkyRoute.cs) places pickups at sector-local (−4, 0, 16), (4, 0, 16) and (3, 3.7, 53). [BalloonCrown](Assets/_Project/Scripts/Player/BalloonCrown.cs) preserves horizontal speed and launches to a 5, 8 or 11 m rise with one, two or three balloons held throughout flight. Only the marked caps bounce. Main caps are 13.5 m across. The Lift Cut cap is 9.2 m across. Ordinary movement, bounce settings and weapons are unchanged.
+- Blue arrows lead around each fork on 10 m wide bridges. Jump the 6 m gap between the outside decks and follow the return bridge. Red marks the inside shortcuts. All paths reach the same timing deck 14 m before the gate. Keep sightlines across the gap. Missing a floating deck costs a fall and the standard 3 s countdown.
+- Bots take the main route. Sprint and Glide approach one wall and Kick takes the other. They swap sides on Double Drift and the last climb. Glide jumps at Z 29 and kicks at 34, the others at 31 and 36. They converge near centre, brake before the crown jump, then steer through the bend in the sector frame. A bot making less than half a metre of forward progress in two seconds retries from its spawn.
+
+**Shortcut notes** use distances forward from the fork in the table. X remains sector-local.
+
+- **Slide Cut** at X −4. Dive into the intake, slide through the 1.22 m vent, then slide jump near 19 m over a 9 m gap. Use the narrow fin to jump back to the timing deck.
+- **Lift Cut** at X +4. Control entry speed, jump near 5 m onto the small crown at 18 m and fly to the 3 m high perch from 26 to 42 m. A dive on the exit carries speed through the merge.
+- **Kick Cut** at X −4. Jump near 9 m alongside the left sail, kick right near 14 m and steer onto the 3.4 m high transfer at X −1 from 24 to 41 m. Carry speed across the last gap.
+
+**Headless timing checks** used the actual motor at 120 Hz without darts. Times are seconds from the player grid, including turns and shortcut approaches. Each row is an uninterrupted run at a fixed count without resets.
+
+| Count and route | Lift Off | Double Drift | Summit | Total |
 | --- | ---: | ---: | ---: | ---: |
-| Sprint | 8.50 s | 10.03 s | 10.63 s | 29.16 s |
-| Kick | 9.65 s | 11.53 s | 12.04 s | 33.22 s |
-| Glide | 11.58 s | 13.63 s | 14.05 s | 39.26 s |
+| 3 main | 17.84 | 20.41 | 19.13 | 57.38 |
+| 3 cuts | 15.05 | 17.78 | 16.63 | 49.46 |
+| 3 cuts with timed dives | 13.34 | 16.46 | 14.38 | 44.18 |
+| 2 main | 15.23 | 17.23 | 16.38 | 48.83 |
+| 2 cuts | 13.21 | 14.93 | 14.48 | 42.61 |
+| 1 main | 13.27 | 14.98 | 14.72 | 42.96 |
+| 1 cuts | 11.93 | 13.71 | 13.62 | 39.25 |
 
-In headless Play Mode with darts, Kick finished in 32.83 s, Sprint in 37.25 s (one reset) and Glide in 39.26 s. All three finished again after restart and forced falls. Placing the local runner at the finish first left it in sector 1. Placing it at each gate in sequence awarded a finish. Human timing, visual readability, camera clearance and controlled dart hits at takeoff and apex remain unverified.
+The faster three-balloon run added dives about 10 m beyond each sector’s last shared crown and braked before the next precision jump. Diving immediately off the starting grid instead overshot the first crown in a separate trial. All counts cleared the main route and cuts from checkpoint starts. All nine pickup sites had ground.
+
+With darts enabled in headless Play Mode and the local runner stationary, Sprint finished in 49.62 s, Kick in 59.30 s and Glide in 69.43 s. Each reset once. All three finished again after restart and forced falls. The local probe skipped to the finish without scoring, then cleared gates in order and verified respawn positions and camera headings at both checkpoints. Human pace, readability of turns and shortcut signs, and camera and muzzle sightlines during live pursuit through the new bends remain unverified.
 
 ## Validate before handing off
 
+- Race several runners together with darts enabled. Check whether a pursuer can see and hit balloons from normal racing positions on approaches, jumps and landings. Check the camera and muzzle separately. Include bots on the common line. Their current targeting needs a clear forward shot within 28 m and 45 degrees of forward, and 0.45 s tracking the same rival. These limits differ from player aiming. Record sustained opportunities or actual pops, and whether repeated hits prevent a runner finishing. Compare with a run without combat.
 - Run each intended route through every sector, then complete uninterrupted races including the turns. Test both clean runs and disruptions. Verify all runners can finish, recover after falls and restart from the grid. Check that skipped gates cannot award a finish.
 - Record sector and full-run times, misses and resets per profile. Compare the time saved by each shortcut with the cost of failure. If a route wins consistently, check distance, exposure, difficulty and carried momentum before changing global player physics.
 - Use the unity-headless skill and both `-batchmode` and `-nographics` for Unity launches. Report any untested routes or visual checks. A successful simulation cannot establish camera readability, sign visibility or player feel.

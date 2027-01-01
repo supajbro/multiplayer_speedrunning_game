@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace Project.Player
@@ -27,6 +27,12 @@ namespace Project.Player
             remainder = 0;
             previous = motor.Capture();
             yaw = previous.rotation.eulerAngles.y;
+            pitch = motor.settings.startPitch;
+        }
+
+        internal void FaceHeading(float degrees)
+        {
+            yaw = degrees;
             pitch = motor.settings.startPitch;
         }
 
@@ -143,5 +149,3 @@ namespace Project.Player
         }
     }
 }
-
-

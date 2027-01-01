@@ -46,7 +46,7 @@ namespace Project.Player
             var state = motor.Capture();
             // A bot can keep jumping against a tall riser after a dart hit.
             var delta = state.position - lastPosition;
-            if (skyCourse ? delta.z > .5f : delta.sqrMagnitude > .25f)
+            if (skyCourse ? Vector3.Dot(delta, sector.forward) > .5f : delta.sqrMagnitude > .25f)
             {
                 lastPosition = state.position;
                 stalled = 0;
@@ -62,7 +62,7 @@ namespace Project.Player
             var p = sector.InverseTransformPoint(state.position);
             if (skyCourse)
             {
-                var input = SkyRoute.Drive(motor, state, p, balloons, index, ref mark);
+                var input = SkyRoute.Drive(motor, state, sector, balloons, index);
                 motor.Simulate(input, dt);
                 return;
             }

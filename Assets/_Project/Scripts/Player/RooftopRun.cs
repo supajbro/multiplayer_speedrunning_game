@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.InputSystem;
 
@@ -71,6 +71,7 @@ namespace Project.Player
             rect.anchoredPosition = new Vector2(-24, -76);
             rect.sizeDelta = new Vector2(340, 160);
             readout.rectTransform.sizeDelta = new Vector2(1040, 48);
+            if (skyCourse) runner.Respawned += FaceNextSector;
             local.AfterTick += Tick;
             Restart();
         }
@@ -98,9 +99,16 @@ namespace Project.Player
             };
         }
 
+        void FaceNextSector()
+        {
+            int next = field[0].next;
+            if (next < gates.Length) local.FaceHeading(gates[next].parent.eulerAngles.y);
+        }
+
         void OnDestroy()
         {
             if (!local) return;
+            if (skyCourse && runner) runner.Respawned -= FaceNextSector;
             local.AfterTick -= Tick;
             local.HoldMovement = false;
         }

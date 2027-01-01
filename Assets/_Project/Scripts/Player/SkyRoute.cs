@@ -6,41 +6,57 @@ namespace Project.Player
     {
         public static readonly Vector3[] Pickups =
         {
-            new Vector3(-15, 0, 18), new Vector3(-3, 0, 18), new Vector3(15, 0, 18)
+            new Vector3(-4, 0, 16), new Vector3(4, 0, 16), new Vector3(3, 3.7f, 53)
         };
 
-        // All three sectors face world +Z. Approach the first face, kick across
-        // the shaft, then steer back to the middle of the balloon on exit.
+        // Local Z at the start of each fork, measured from the previous timing line.
+        static readonly float[] Forks = { 124, 144, 166 };
+        static readonly float[] Outside = { 14, -16, 15 };
+
         public static PlayerInputSnapshot Drive(PlayerMotor motor, MovementState state,
-            Vector3 p, int profile, int sector, ref int mark)
+            Transform sector, int profile, int index)
         {
-            float lane = (profile - 2) * 12;
-            bool finalClimb = sector == 2 && p.z >= 100;
+            var p = sector.InverseTransformPoint(state.position);
+            float line = (profile - 2) * .7f;
+            float fork = p.z - Forks[index];
+            if (fork >= -10)
+            {
+                // Look through the bend, then cross the gap square to the landing.
+                float ahead = fork + 5;
+                float offset = Mathf.Min(Mathf.InverseLerp(-2, 18, ahead),
+                    Mathf.InverseLerp(53, 33, ahead)) * Outside[index];
+                var steer = sector.forward * 5 + sector.right * (offset + line - p.x);
+                return new PlayerInputSnapshot
+                {
+                    move = steer.normalized, aim = steer.normalized, jumpHeld = true,
+                    jumpPressed = state.grounded && fork >= 21 && fork < 24
+                };
+            }
+
+            bool finalClimb = index == 2 && p.z >= 100;
             float z = finalClimb ? p.z - 84 : p.z;
-            float side = sector == 1 || finalClimb ? -1 : 1;
-            float target = lane + (z < 36 ? side * 1.65f : 0);
+            float side = index == 1 || finalClimb ? -1 : 1;
+            if (profile == 2) side = -side;
+            float kickAt = profile == 3 ? 34 : 36;
+            float target = z < kickAt ? side * 2.65f : line;
             float error = target - p.x;
-            var direction = new Vector3(Mathf.Clamp(error * .55f, -.85f, .85f), 0, 1);
+            var direction = sector.forward + sector.right * Mathf.Clamp(error * .55f, -.85f, .85f);
             if (z < 16 && Mathf.Abs(error) > 2)
-                direction = new Vector3(error, 0, Mathf.Max(2, 15 - z));
+                direction = sector.right * error + sector.forward * Mathf.Max(2, 15 - z);
 
             // Shed wall-kick overspeed on the launch deck to line up the crown.
             if (!finalClimb && state.grounded && z >= 45 && z < 59 &&
-                state.velocity.z > motor.settings.Profile(profile).speed)
+                Vector3.Dot(state.velocity, sector.forward) > motor.settings.Profile(profile).speed)
                 direction = Vector3.zero;
 
             bool jump = false;
-            if (state.grounded && z >= 31 && z < 44)
+            if (state.grounded && z >= kickAt - 5 && z < 44)
+                jump = true;
+            else if (z >= kickAt && z < 44 && motor.TryWall(out var normal)
+                && Mathf.Abs(Vector3.Dot(normal, sector.right)) > .95f)
             {
                 jump = true;
-                mark = 1;
-            }
-            else if (z >= 36 && z < 44 && mark > 0 && motor.TryWall(out var normal)
-                && Mathf.Abs(normal.x) > .95f)
-            {
-                jump = true;
-                mark++;
-                direction = Vector3.forward;
+                direction = sector.forward;
             }
             else if (!finalClimb && state.grounded && z >= 59 && z < 62)
                 jump = true;
@@ -53,4 +69,3 @@ namespace Project.Player
         }
     }
 }
-
