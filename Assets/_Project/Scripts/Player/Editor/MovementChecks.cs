@@ -60,6 +60,19 @@ namespace Project.Player.Editor
             input.move=Vector3.right+forward;
             Test("diagonal",Step(40).velocity.magnitude<=10.001f);
             Start();
+            var boosted = Step(40);
+            boosted.dartBoost = .6f;
+            boosted.dartCooldown = 2;
+            m.Restore(boosted);
+            var running = Step(40);
+            Test("pop raises running speed", Mathf.Abs(running.velocity.z - 11.5f) < .001f);
+            var coast = Step(40);
+            Test("pop expires into overspeed drag", coast.dartBoost == 0 && coast.dartCooldown > 0 &&
+                coast.velocity.z < 11.5f && coast.velocity.z > 10);
+            m.Restore(running);
+            var replayed = Step(40);
+            Test("pop restore", replayed.velocity == coast.velocity && replayed.dartCooldown == coast.dartCooldown);
+            Start();
             Step(40);
             input.slide=input.jumpPressed=true;
             Test("slide jump",Step().velocity.z>11);

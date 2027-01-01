@@ -36,6 +36,13 @@ namespace Project.Player
             Restore(initial);
         }
 
+        internal void RewardPop()
+        {
+            if (s.dartCooldown > 0 || IsRespawning) return;
+            s.dartBoost = .6f;
+            s.dartCooldown = 2;
+        }
+
         public void Restore(MovementState state)
         {
             s = state;
@@ -80,6 +87,8 @@ namespace Project.Player
 
             if (input.aim.sqrMagnitude > 1e-6f) s.aim = input.aim.normalized;
             s.aiming = input.aiming;
+            s.dartCooldown = Tick(s.dartCooldown, dt);
+            s.dartBoost = Tick(s.dartBoost, dt);
             s.lockTime = Tick(s.lockTime, dt);
             s.diveDelay = Tick(s.diveDelay, dt);
             s.slideDelay = Tick(s.slideDelay, dt);
@@ -115,7 +124,8 @@ namespace Project.Player
                 else
                 {
                     float speed = h.magnitude;
-                    float target = p.speed * wish.magnitude;
+                    // Only raise the ground running target. Never add to dive or wall momentum.
+                    float target = (p.speed + (s.dartBoost > 0 ? 1.5f : 0)) * wish.magnitude;
                     float change = speed > target ? C.overspeedDrag : p.acceleration;
                     h = Steer(h, wish, C.turn * dt);
                     h = (h == Vector3.zero ? wish.normalized : h.normalized) *

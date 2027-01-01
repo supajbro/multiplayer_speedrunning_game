@@ -71,6 +71,10 @@ namespace Project.Player
                 balloons[i].enabled = strings[i].enabled = visible;
                 Vector3 pos = transform.TransformPoint(rest[i]) + lag + Vector3.up *
                     (Mathf.Sin(phase + i * 2 * Mathf.PI / targets.Length) * c.bob - (state.low ? c.height - c.lowHeight : 0));
+                if (state.mode == MovementMode.Slide)
+                    pos = Vector3.Lerp(pos, pack.position, .28f);
+                else if (state.mode == MovementMode.Dive)
+                    pos -= Vector3.ProjectOnPlane(state.velocity, Vector3.up).normalized * .65f;
                 targets[i].position = pos;
                 if (!visible) continue;
 

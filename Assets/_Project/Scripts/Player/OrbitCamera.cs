@@ -7,6 +7,9 @@ namespace Project.Player
         public Camera lens;
         public PlayerControllerSettings settings;
         float blend, distance;
+        float pulse;
+
+        public void HitPulse() => pulse = 1;
 
         void Awake()
         {
@@ -33,7 +36,9 @@ namespace Project.Player
                 c.solids, QueryTriggerInteraction.Ignore))
                 target = Mathf.Max(0, hit.distance - c.skin);
             distance = Mathf.Min(target, Mathf.Lerp(distance, target, 1 - Mathf.Exp(-dt * c.recovery)));
-            transform.SetPositionAndRotation(pivot + arm.normalized * distance, look);
+            pulse = Mathf.MoveTowards(pulse, 0, dt * 7);
+            transform.SetPositionAndRotation(pivot + arm.normalized * distance,
+                look * Quaternion.Euler(0, 0, pulse * Mathf.Sin(pulse * 6.28f) * 1.2f));
             var v = state.velocity;
             v.y = 0;
             float fov = Mathf.Lerp(c.baseFov, c.maxFov, v.magnitude / c.fovSpeed);

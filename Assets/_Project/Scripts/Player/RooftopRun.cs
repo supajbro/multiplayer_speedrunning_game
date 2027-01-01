@@ -124,7 +124,7 @@ namespace Project.Player
                 r.next = r.finish = 0;
                 r.progress = 0;
                 r.motor.spawn = r.grid;
-                r.pistol.ResetRace(r.bot != null, i == 0 ? 0 : 4 + i * .7f);
+                r.pistol.ResetRace((DartPistol.Style)i, 3f);
                 r.motor.Restore(new MovementState
                 {
                     position = r.grid.position, rotation = r.grid.rotation, aim = r.grid.forward,

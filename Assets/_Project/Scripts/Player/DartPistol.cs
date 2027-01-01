@@ -18,7 +18,12 @@ namespace Project.Player
         Transform muzzle;
         LineRenderer trail;
         float nextShot, protectedUntil, trailUntil, hitUntil;
-        bool bot, finished, acquired;
+        internal enum Style { Local, Sprint, Kick, Glide }
+        Style style;
+        bool bot => style != Style.Local;
+        bool finished, acquired;
+        float BotRange => Mathf.Min(range, style == Style.Glide ? 50 : style == Style.Sprint ? 32 : 40);
+        DartFeedback feedback;
         Vector3 botAim;
         DartPistol tracking;
         float trackingSince;
@@ -31,6 +36,7 @@ namespace Project.Player
 
         void Start()
         {
+            feedback = new DartFeedback(controls);
             trail = new GameObject("Dart trail").AddComponent<LineRenderer>();
             trail.transform.SetParent(transform, false);
             trail.enabled = false;
@@ -61,19 +67,24 @@ namespace Project.Player
         {
             protectedUntil = Time.time + 2;
             tracking = null;
+            feedback?.Reset();
             if (trail) trail.enabled = false;
         }
 
-        internal void ResetRace(bool ai, float delay)
+        internal void ResetRace(Style racer, float countdown)
         {
-            bot = ai;
+            style = racer;
             finished = acquired = false;
             Respawn();
-            nextShot = Time.time + delay;
+            nextShot = Time.time + countdown;
             hitUntil = 0;
         }
 
-        internal void Finish() => finished = true;
+        internal void Finish()
+        {
+            finished = true;
+            tracking = null;
+        }
 
         internal void PoseBot(ref MovementState state)
         {
@@ -86,24 +97,14 @@ namespace Project.Player
         void LateUpdate()
         {
             if (Time.time >= trailUntil) trail.enabled = false;
-            if (finished || controls.motor.IsRespawning || Balloons.Count == 0 || Time.timeScale == 0) return;
+            if (finished || controls.motor.IsRespawning || Balloons.Count == 0 || Time.timeScale == 0)
+            {
+                tracking = null;
+                return;
+            }
             if (bot)
             {
-                if (Time.time < nextShot || controls.motor.Capture().low) { tracking = null; return; }
-                var ray = new Ray(transform.position + Vector3.up * 1.35f, transform.forward);
-                var rival = FindTarget(ray, true, out int slot);
-                if (rival != tracking)
-                {
-                    tracking = rival;
-                    trackingSince = Time.time;
-                }
-                if (!tracking) return;
-                Vector3 point = rival.View.targets[slot].position;
-                botAim = (point - ray.origin).normalized;
-                if (Time.time - trackingSince < .45f) return;
-                Shoot(rival, slot, point);
-                nextShot = Time.time + 3.5f;
-                tracking = null;
+                TrackAndFire();
             }
             else if (controls.isActiveAndEnabled && !controls.HoldMovement)
             {
@@ -119,6 +120,38 @@ namespace Project.Player
             }
         }
 
+        void TrackAndFire()
+        {
+            // Scan along the running direction, independently of the weapon pose.
+            var state = controls.motor.Capture();
+            var origin = state.position + Vector3.up * (state.low ? .7f : 1.35f);
+            var scan = new Ray(origin, state.rotation * Vector3.forward);
+            var rival = FindTarget(scan, true, out int slot);
+            if (tracking != rival)
+            {
+                tracking = rival;
+                trackingSince = Time.time;
+                botAim = scan.direction;
+                if (tracking && !tracking.bot) tracking.feedback.Warn(origin);
+            }
+            if (!tracking) return;
+            var desired = (tracking.View.targets[slot].position - origin).normalized;
+            botAim = Vector3.Slerp(botAim, desired, 1 - Mathf.Exp(-9 * Time.deltaTime));
+            if (Time.time < nextShot || Time.time - trackingSince < .35f) return;
+
+            // Keep pulling the trigger through protection. Resolve the actual
+            // aim ray with the same assist and occlusion checks as local fire.
+            float spread = style == Style.Sprint ? 6 : style == Style.Kick ? 5 : 4.5f;
+            if (state.low) spread += 2;
+            if (tracking.controls.motor.Capture().low) spread += 4;
+            Vector2 error = Random.insideUnitCircle * spread;
+            var ray = new Ray(origin, Quaternion.LookRotation(botAim) *
+                Quaternion.Euler(error.x, error.y, 0) * Vector3.forward);
+            var hit = FindTarget(ray, false, out slot);
+            Shoot(hit, slot, hit ? hit.View.targets[slot].position : ray.GetPoint(BotRange));
+            nextShot = Time.time + shotInterval;
+        }
+
         DartPistol FindTarget(Ray ray, bool ai, out int slot)
         {
             slot = -1;
@@ -128,14 +161,15 @@ namespace Project.Player
             foreach (var other in runners)
             {
                 if (other == this || other.finished || other.controls.motor.IsRespawning || other.Balloons.Count == 0 ||
-                    Time.time < other.protectedUntil) continue;
+                    (Time.time < other.protectedUntil && !(ai && other == tracking))) continue;
                 for (int i = 0; i < other.View.targets.Length; i++)
                 {
                     if (!other.View.balloons[i].enabled) continue;
                     Vector3 point = other.View.targets[i].position;
                     Vector3 delta = point - ray.origin;
                     float depth = Vector3.Dot(delta, ray.direction);
-                    if (depth <= 0 || delta.sqrMagnitude > (ai ? 28 * 28 : range * range) ||
+                    float reach = bot ? BotRange : range;
+                    if (depth <= 0 || delta.sqrMagnitude > reach * reach ||
                         Vector3.Dot(point - muzzle.position, ray.direction) <= 0) continue;
                     float miss = (delta - ray.direction * depth).magnitude;
                     float radius = ai ? depth * slope : Mathf.Min(2.4f, .36f + depth * slope);
@@ -143,6 +177,8 @@ namespace Project.Player
                     // Prioritize actual intersections over near misses, then angular error.
                     float cost = ai ? delta.sqrMagnitude :
                         miss <= .27f ? depth / range : 1 + miss / radius;
+                    if (ai && other == tracking) cost *= .25f;
+                    if (ai && style == Style.Kick && other.Balloons.Count == 1) cost *= .3f;
                     if (cost >= score || Blocked(ray.origin, point) || Blocked(muzzle.position, point)) continue;
                     best = other;
                     slot = i;
@@ -162,8 +198,10 @@ namespace Project.Player
             {
                 rival.View.HideBalloon(slot, rival.Balloons.Count);
                 rival.Balloons.PopBalloon();
-                // Prevent simultaneous pops without swallowing the player's next shot.
-                rival.protectedUntil = Time.time + (bot ? 1.25f : shotInterval);
+                rival.protectedUntil = Time.time + .8f;
+                controls.motor.RewardPop();
+                rival.feedback.Pop(point, start, slot, !rival.bot);
+                if (!bot && rival.Balloons.Count == 0) feedback.Elimination();
                 hitUntil = Time.time + .15f;
             }
             else if (Physics.Linecast(start, point, out var hit, Solids, QueryTriggerInteraction.Ignore))
@@ -181,6 +219,7 @@ namespace Project.Player
             var saved = GUI.color;
             bool hit = Time.time < hitUntil;
             float scale = Mathf.Max(1, Screen.height / 900f);
+            feedback?.Draw(scale);
             void Bar(float x, float y, float w, float h)
             {
                 GUI.DrawTexture(new Rect(Screen.width * .5f + x * scale, Screen.height * .5f + y * scale,

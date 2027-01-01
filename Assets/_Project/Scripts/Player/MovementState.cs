@@ -22,6 +22,7 @@ namespace Project.Player
         public int balloons, platformId;
         public bool grounded, low, spentDive, cuttable, aiming, respawnedEmpty;
         public float coyote, buffer, lockTime, diveDelay, slideDelay, autoSlide;
+        public float dartBoost, dartCooldown;
         public double respawnElapsed;
         public Vector3 aim;
         public bool CanDive => respawnElapsed == 0 && balloons > 0 && !spentDive && diveDelay <= 0;
