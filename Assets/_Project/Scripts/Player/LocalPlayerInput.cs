@@ -1,4 +1,4 @@
-using UnityEngine;
+﻿using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace Project.Player
@@ -13,11 +13,21 @@ namespace Project.Player
         MovementState previous;
         double remainder, elapsed;
         float yaw, pitch;
-        void Start()
+        internal bool HoldMovement { get; set; }
+        internal event System.Action AfterTick;
+
+        internal void ResetView()
         {
+            input = default;
+            remainder = 0;
             previous = motor.Capture();
             yaw = previous.rotation.eulerAngles.y;
             pitch = motor.settings.startPitch;
+        }
+
+        void Start()
+        {
+            ResetView();
             Cursor.lockState = CursorLockMode.Locked;
         }
 
@@ -72,7 +82,12 @@ namespace Project.Player
                 elapsed += tick;
                 foreach (var platform in motor.platforms) platform.Evaluate(elapsed);
                 if (motor.platforms.Length > 0) Physics.SyncTransforms();
-                motor.Simulate(input, (float)tick);
+                if (HoldMovement)
+                {
+                    if (input.setCount && input.count > 0) motor.balloons.SetBalloonCount(input.count);
+                }
+                else motor.Simulate(input, (float)tick);
+                AfterTick?.Invoke();
                 if (input.reset || previous.position.y < c.killY ||
                     (previous.balloons == 0 && motor.balloons.Count > 0)) previous = motor.Capture();
                 input.jumpPressed = input.dive = input.reset = input.setCount = false;
@@ -92,3 +107,5 @@ namespace Project.Player
         }
     }
 }
+
+
