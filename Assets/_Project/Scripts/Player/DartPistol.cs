@@ -86,7 +86,7 @@ namespace Project.Player
         void LateUpdate()
         {
             if (Time.time >= trailUntil) trail.enabled = false;
-            if (finished || Balloons.Count == 0 || Time.timeScale == 0) return;
+            if (finished || controls.motor.IsRespawning || Balloons.Count == 0 || Time.timeScale == 0) return;
             if (bot)
             {
                 if (Time.time < nextShot || controls.motor.Capture().low) { tracking = null; return; }
@@ -127,7 +127,7 @@ namespace Project.Player
             float slope = Mathf.Tan((ai ? 45 : assistDegrees) * Mathf.Deg2Rad);
             foreach (var other in runners)
             {
-                if (other == this || other.finished || other.Balloons.Count == 0 ||
+                if (other == this || other.finished || other.controls.motor.IsRespawning || other.Balloons.Count == 0 ||
                     Time.time < other.protectedUntil) continue;
                 for (int i = 0; i < other.View.targets.Length; i++)
                 {
@@ -177,7 +177,7 @@ namespace Project.Player
         void OnGUI()
         {
             if (Event.current.type != EventType.Repaint || bot || finished ||
-                !controls.isActiveAndEnabled || Balloons.Count == 0) return;
+                !controls.isActiveAndEnabled || controls.motor.IsRespawning || Balloons.Count == 0) return;
             var saved = GUI.color;
             bool hit = Time.time < hitUntil;
             float scale = Mathf.Max(1, Screen.height / 900f);

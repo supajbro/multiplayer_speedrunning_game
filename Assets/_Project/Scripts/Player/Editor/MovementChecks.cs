@@ -81,7 +81,14 @@ namespace Project.Player.Editor
             m.balloons.PopBalloon();
             input.dive=input.jumpPressed=true;
             Test("zero",lost==1 && !Step().CanJump && !m.Capture().CanDive);
-            Test("respawn",Step(200).balloons==3);
+            int delay = Mathf.RoundToInt(3 * m.settings.tickRate);
+            int respawns = 0;
+            m.Respawned += () => respawns++;
+            var dead = m.Capture();
+            Test("balloon loss waits", Step(delay-2).position == dead.position &&
+                m.IsRespawning && respawns == 0 && m.balloons.Count == 0);
+            Test("balloon respawn at 3s", Step().position == m.spawn.position &&
+                !m.IsRespawning && respawns == 1 && m.balloons.Count == 3);
             input.setCount=true;
             input.count=0;
             m.Simulate(input,dt,true);
@@ -119,6 +126,30 @@ namespace Project.Player.Editor
             input.slide=false;
             for(int i=0;i<120 && !m.Capture().grounded;i++) Step();
             Test("dive slide",m.Capture().mode==MovementMode.Slide);
+            var ledge = new GameObject("Ledge check").AddComponent<BoxCollider>();
+            try
+            {
+                ledge.size = new Vector3(4, 6, 4);
+                ledge.transform.position = new Vector3(100, -3, 2);
+                foreach (bool diveLow in new[] { false, true })
+                foreach (bool corner in new[] { false, true })
+                {
+                    var direction = corner ? (forward + Vector3.right).normalized : forward;
+                    Start(corner ? 98 - .45f * direction.x : 100, -.45f * direction.z, -.11f, 2);
+                    input.move = direction;
+                    var approach = m.Capture();
+                    approach.velocity = direction * (diveLow ? 18 : 12) + Vector3.down * 5;
+                    approach.mode = diveLow ? MovementMode.Dive : MovementMode.Air;
+                    approach.spentDive = approach.low = diveLow;
+                    m.Restore(approach);
+                    // Check clearance while the capsule is still beside the wall.
+                    var miss = Step(36);
+                    Test($"fall past {(corner ? "corner" : "edge")} ({approach.mode}) {miss.position}",
+                        !miss.grounded && miss.position.y < -2 &&
+                        Vector3.Distance(miss.position, ledge.ClosestPoint(miss.position)) >= m.settings.radius - .001f);
+                }
+            }
+            finally { Object.DestroyImmediate(ledge.gameObject); }
             foreach(var platform in m.platforms)
             {
                 Vector3 pos=platform.transform.position;
@@ -160,7 +191,15 @@ namespace Project.Player.Editor
             m.Restore(fast);
             Test("speed ceiling",Step().velocity.z<=m.settings.hardLimit);
             Start(0,0,-15);
-            Test("bounds",Step().position.y>=0);
+            var halfway = Step(delay/2);
+            Test("fall countdown", Mathf.Abs(m.RespawnRemaining - 1.5f) < .001f && !halfway.CanDive);
+            input.reset = true;
+            Test("fall waits despite reset", Step(delay/2-1).position == halfway.position && respawns == 1);
+            input.reset = false;
+            Test("fall respawn at 3s", Step().position == m.spawn.position && respawns == 2 && !m.IsRespawning);
+            m.Restore(halfway);
+            for (int i=0; i<delay/2; i++) m.Simulate(default,dt,true);
+            Test("replay countdown", m.Capture().position == m.spawn.position && respawns == 2);
             Start();
             Step(50);
             var checkpoint=m.Capture();

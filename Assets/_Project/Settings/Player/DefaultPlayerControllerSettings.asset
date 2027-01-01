@@ -100,7 +100,7 @@ MonoBehaviour:
   wallLock: 0.22
   wallChange: 105
   killY: -12
-  respawnDelay: 1.6
+  respawnDelay: 3
   sensitivityX: 0.115
   sensitivityY: 0.095
   minPitch: -55

@@ -21,9 +21,10 @@ namespace Project.Player
         public MovementMode mode;
         public int balloons, platformId;
         public bool grounded, low, spentDive, cuttable, aiming, respawnedEmpty;
-        public float coyote, buffer, lockTime, diveDelay, slideDelay, autoSlide, lostTime;
+        public float coyote, buffer, lockTime, diveDelay, slideDelay, autoSlide;
+        public double respawnElapsed;
         public Vector3 aim;
-        public bool CanDive => balloons > 0 && !spentDive && diveDelay <= 0;
-        public bool CanJump => balloons > 0 && (grounded || coyote > 0);
+        public bool CanDive => respawnElapsed == 0 && balloons > 0 && !spentDive && diveDelay <= 0;
+        public bool CanJump => respawnElapsed == 0 && balloons > 0 && (grounded || coyote > 0);
     }
 }

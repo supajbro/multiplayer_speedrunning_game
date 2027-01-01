@@ -38,6 +38,23 @@ namespace Project.Player
 
         void OnDisable() => Cursor.lockState = CursorLockMode.None;
 
+        void OnGUI()
+        {
+            if (Event.current.type != EventType.Repaint || !motor.IsRespawning) return;
+            float scale = Mathf.Max(.6f, Mathf.Min(Screen.width / 640f, Screen.height / 900f));
+            var rect = new Rect(Screen.width * .5f - 155 * scale, Screen.height * .4f, 310 * scale, 58 * scale);
+            var saved = GUI.color;
+            GUI.color = new Color(.04f, .09f, .17f, .9f);
+            GUI.DrawTexture(rect, Texture2D.whiteTexture);
+            GUI.color = Color.white;
+            var style = new GUIStyle(GUI.skin.label) {
+                alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold,
+                fontSize = Mathf.RoundToInt(26 * scale), normal = { textColor = Color.white }
+            };
+            GUI.Label(rect, $"RESPAWN IN  {Mathf.CeilToInt(motor.RespawnRemaining)}", style);
+            GUI.color = saved;
+        }
+
         void Update()
         {
             var c = motor.settings;
@@ -104,8 +121,8 @@ namespace Project.Player
                 }
                 else motor.Simulate(input, (float)tick);
                 AfterTick?.Invoke();
-                if (input.reset || previous.position.y < c.killY ||
-                    (previous.balloons == 0 && motor.balloons.Count > 0)) previous = motor.Capture();
+                if (input.reset || (previous.respawnElapsed > 0 && !motor.IsRespawning))
+                    previous = motor.Capture();
                 input.jumpPressed = input.dive = input.reset = input.setCount = false;
                 remainder -= tick;
             }
@@ -114,7 +131,7 @@ namespace Project.Player
             Vector3 feet = Vector3.Lerp(previous.position, state.position, alpha);
             // Hip fire raises the arm without moving the reticle into shoulder zoom.
             var cameraState = state;
-            cameraState.aiming = mouse != null && mouse.rightButton.isPressed;
+            cameraState.aiming = !motor.IsRespawning && mouse != null && mouse.rightButton.isPressed;
             orbit.Present(feet, look, cameraState, dt);
             view.Present(feet, Quaternion.Slerp(previous.rotation, state.rotation, alpha), state, dt);
         }

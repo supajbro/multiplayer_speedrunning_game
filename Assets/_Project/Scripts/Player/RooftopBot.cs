@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 namespace Project.Player
 {
@@ -18,8 +18,11 @@ namespace Project.Player
         float stalled;
         Vector3 lastPosition;
 
-        public RooftopBot(PlayerMotor motor, int balloons)
+        readonly bool skyCourse;
+
+        public RooftopBot(PlayerMotor motor, int balloons, bool skyCourse = false)
         {
+            this.skyCourse = skyCourse;
             this.motor = motor;
             this.balloons = balloons;
         }
@@ -34,14 +37,22 @@ namespace Project.Player
 
         public void Step(Transform sector, int index, float dt)
         {
+            if (motor.IsRespawning)
+            {
+                motor.Simulate(default, dt);
+                if (!motor.IsRespawning) BeginSector();
+                return;
+            }
             var state = motor.Capture();
-            if ((state.position - lastPosition).sqrMagnitude > .25f)
+            // A bot can keep jumping against a tall riser after a dart hit.
+            var delta = state.position - lastPosition;
+            if (skyCourse ? delta.z > .5f : delta.sqrMagnitude > .25f)
             {
                 lastPosition = state.position;
                 stalled = 0;
             }
             else stalled += dt;
-            if (state.position.y < motor.settings.killY || stalled > 2f || state.balloons == 0)
+            if (stalled > 2f)
             {
                 motor.Simulate(new PlayerInputSnapshot { reset = true }, dt);
                 BeginSector();
@@ -49,6 +60,12 @@ namespace Project.Player
             }
 
             var p = sector.InverseTransformPoint(state.position);
+            if (skyCourse)
+            {
+                var input = SkyRoute.Drive(motor, state, p, balloons, index, ref mark);
+                motor.Simulate(input, dt);
+                return;
+            }
             bool odd = index % 2 == 1;
             float z = p.z;
             float lane;

@@ -93,7 +93,7 @@ namespace Project.Player
 
         [Header("Respawn")]
         [Tooltip("Respawn below this world height"), Range(-200f, 0f)] public float killY = -12f;
-        [Tooltip("Seconds after losing all balloons"), Range(0f, 10f)] public float respawnDelay = 1.6f;
+        [Tooltip("Seconds to wait after falling out of bounds or losing all balloons"), Range(0f, 10f)] public float respawnDelay = 3f;
 
         [Header("Orbit")]
         [Tooltip("Horizontal degrees per pixel"), Range(.001f, 1f)] public float sensitivityX = .115f;

@@ -1,4 +1,4 @@
-﻿using UnityEngine;
+using UnityEngine;
 
 namespace Project.Player
 {
@@ -17,6 +17,9 @@ namespace Project.Player
         PlayerControllerSettings C => settings;
         float Height => s.low ? C.lowHeight : C.height;
         float Walkable => Mathf.Cos(C.slopeLimit * Mathf.Deg2Rad);
+        public bool IsRespawning => s.respawnElapsed > 0 || s.position.y < C.killY ||
+            (balloons.Count == 0 && C.autoRespawn && !s.respawnedEmpty);
+        public float RespawnRemaining => IsRespawning ? Mathf.Max(0, C.respawnDelay - (float)s.respawnElapsed) : 0;
         public MovementState Capture()
         {
             s.balloons = balloons.Count;
@@ -53,12 +56,17 @@ namespace Project.Player
         public void Simulate(in PlayerInputSnapshot input, float dt, bool replay = false)
         {
             if (dt <= 0) return;
-            if (input.setCount) balloons.Apply(input.count, !replay);
+            if (input.setCount && !IsRespawning) balloons.Apply(input.count, !replay);
             s.balloons = balloons.Count;
             if (s.balloons > 0) s.respawnedEmpty = false;
-            s.lostTime = s.balloons == 0 ? s.lostTime + dt : 0;
-            if (input.reset || s.position.y < C.killY ||
-                (s.balloons == 0 && C.autoRespawn && s.lostTime >= C.respawnDelay && !s.respawnedEmpty))
+            if (IsRespawning)
+            {
+                s.velocity = Vector3.zero;
+                s.aiming = false;
+                s.respawnElapsed += dt;
+                if (s.respawnElapsed < C.respawnDelay) return;
+            }
+            if (input.reset || s.respawnElapsed > 0)
             {
                 s = initial;
                 if (spawn) s.position = spawn.position;
@@ -210,7 +218,7 @@ namespace Project.Player
             else
             {
                 if (walking) s.coyote = C.coyote;
-                s.mode = diving ? MovementMode.Dive : MovementMode.Air;
+                s.mode = diving && s.spentDive ? MovementMode.Dive : MovementMode.Air;
                 s.groundNormal = Up;
             }
             Sync();
@@ -283,6 +291,10 @@ namespace Project.Player
                     if (Vector3.Dot(s.velocity, n) < 0) s.velocity = Vector3.ProjectOnPlane(s.velocity, n);
                     remaining = Vector3.ProjectOnPlane(remaining, n);
                     if (walking) remaining.y = 0;
+                    // A steep lip still blocks a vertical fall after wall clipping.
+                    // Slide the descent out along the contact without turning forward speed into lift.
+                    else if (hit.normal.y > 0 && remaining.y < 0)
+                        remaining = Vector3.ProjectOnPlane(remaining, hit.normal);
                 }
             }
         }
@@ -322,6 +334,15 @@ namespace Project.Player
             s.lastWall = Vector3.zero;
             s.lockTime = 0;
             s.spentDive = s.cuttable = false;
+            if (s.balloons > 0 && floor.normal.y > .99f &&
+                floor.collider.TryGetComponent<BalloonCrown>(out var crown))
+            {
+                s.velocity.y = crown.LaunchSpeed(s.balloons, C.Profile(s.balloons).riseGravity);
+                s.grounded = false;
+                s.mode = MovementMode.Air;
+                s.buffer = s.coyote = s.autoSlide = 0;
+                return;
+            }
             if (floor.collider.TryGetComponent<CoursePlatform>(out var platform))
             {
                 s.platformId = platform.platformId;
@@ -344,7 +365,7 @@ namespace Project.Player
         public bool TryWall(out Vector3 normal)
         {
             normal = Vector3.zero;
-            if (s.grounded || s.balloons == 0) return false;
+            if (IsRespawning || s.grounded || s.balloons == 0) return false;
             Vector3 centre = s.position + Up * (Height * .5f);
             float nearest = C.radius + C.wallReach;
             int count = Physics.OverlapSphereNonAlloc(centre, nearest, overlaps, C.solids, QueryTriggerInteraction.Ignore);
