@@ -1,0 +1,94 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Project.Player
+{
+    public sealed class LocalPlayerInput : MonoBehaviour
+    {
+        public PlayerMotor motor;
+        public PlayerView view;
+        public OrbitCamera orbit;
+        public PlayerHud hud;
+        PlayerInputSnapshot input;
+        MovementState previous;
+        double remainder, elapsed;
+        float yaw, pitch;
+        void Start()
+        {
+            previous = motor.Capture();
+            yaw = previous.rotation.eulerAngles.y;
+            pitch = motor.settings.startPitch;
+            Cursor.lockState = CursorLockMode.Locked;
+        }
+
+        void OnDisable() => Cursor.lockState = CursorLockMode.None;
+
+        void Update()
+        {
+            var c = motor.settings;
+            var keys = Keyboard.current;
+            var mouse = Mouse.current;
+            if (keys != null && keys.escapeKey.wasPressedThisFrame) Cursor.lockState = CursorLockMode.None;
+            if (mouse != null)
+            {
+                if (mouse.rightButton.wasPressedThisFrame) Cursor.lockState = CursorLockMode.Locked;
+                if (Cursor.lockState == CursorLockMode.Locked)
+                {
+                    var delta = mouse.delta.ReadValue();
+                    yaw = Mathf.Repeat(yaw + delta.x * c.sensitivityX, 360);
+                    pitch = Mathf.Clamp(pitch - delta.y * c.sensitivityY, c.minPitch, c.maxPitch);
+                }
+                input.aiming = mouse.rightButton.isPressed;
+            }
+            var look = Quaternion.Euler(pitch, yaw, 0);
+            input.aim = look * Vector3.forward;
+            if (keys != null)
+            {
+                Vector3 axes = new Vector3((keys.dKey.isPressed ? 1 : 0) - (keys.aKey.isPressed ? 1 : 0), 0,
+                    (keys.wKey.isPressed ? 1 : 0) - (keys.sKey.isPressed ? 1 : 0));
+                input.move = Quaternion.Euler(0, yaw, 0) * axes.normalized;
+                input.jumpPressed |= keys.spaceKey.wasPressedThisFrame;
+                input.jumpHeld = keys.spaceKey.isPressed;
+                input.dive |= keys.leftShiftKey.wasPressedThisFrame;
+                input.slide = keys.leftCtrlKey.isPressed;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                if (keys.f3Key.wasPressedThisFrame) hud.enabled = !hud.enabled;
+                input.reset |= keys.rKey.wasPressedThisFrame;
+                if (!input.setCount) input.count = motor.balloons.Count;
+                if (keys.digit0Key.wasPressedThisFrame) SetCount(0);
+                if (keys.digit1Key.wasPressedThisFrame) SetCount(1);
+                if (keys.digit2Key.wasPressedThisFrame) SetCount(2);
+                if (keys.digit3Key.wasPressedThisFrame) SetCount(3);
+                if (keys.qKey.wasPressedThisFrame) SetCount(input.count - 1);
+                if (keys.eKey.wasPressedThisFrame) SetCount(input.count + 1);
+#endif
+            }
+            float dt = Time.deltaTime;
+            remainder += dt;
+            double tick = 1.0 / c.tickRate;
+            while (remainder >= tick)
+            {
+                previous = motor.Capture();
+                elapsed += tick;
+                foreach (var platform in motor.platforms) platform.Evaluate(elapsed);
+                if (motor.platforms.Length > 0) Physics.SyncTransforms();
+                motor.Simulate(input, (float)tick);
+                if (input.reset || previous.position.y < c.killY ||
+                    (previous.balloons == 0 && motor.balloons.Count > 0)) previous = motor.Capture();
+                input.jumpPressed = input.dive = input.reset = input.setCount = false;
+                remainder -= tick;
+            }
+            var state = motor.Capture();
+            float alpha = (float)(remainder / tick);
+            Vector3 feet = Vector3.Lerp(previous.position, state.position, alpha);
+            orbit.Present(feet, look, state, dt);
+            view.Present(feet, Quaternion.Slerp(previous.rotation, state.rotation, alpha), state, dt);
+        }
+
+        void SetCount(int count)
+        {
+            input.setCount = true;
+            input.count = Mathf.Clamp(count, 0, BalloonState.Maximum);
+        }
+    }
+}

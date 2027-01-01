@@ -1,0 +1,29 @@
+using UnityEngine;
+
+namespace Project.Player
+{
+    public enum MovementMode { Run, Air, Slide, Dive, Crouch }
+
+    [System.Serializable]
+    public struct PlayerInputSnapshot
+    {
+        public Vector3 move, aim;
+        public bool jumpPressed, jumpHeld, slide, dive, aiming;
+        public bool reset, setCount;
+        public int count;
+    }
+
+    [System.Serializable]
+    public struct MovementState
+    {
+        public Vector3 position, velocity, groundNormal, lastWall, platformPoint, platformWorld;
+        public Quaternion rotation;
+        public MovementMode mode;
+        public int balloons, platformId;
+        public bool grounded, low, spentDive, cuttable, aiming, respawnedEmpty;
+        public float coyote, buffer, lockTime, diveDelay, slideDelay, autoSlide, lostTime;
+        public Vector3 aim;
+        public bool CanDive => balloons > 0 && !spentDive && diveDelay <= 0;
+        public bool CanJump => balloons > 0 && (grounded || coyote > 0);
+    }
+}

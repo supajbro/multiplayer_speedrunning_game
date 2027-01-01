@@ -1,0 +1,137 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2768285261014f4469bde406ed6a0520, type: 3}
+  m_Name: DefaultPlayerControllerSettings
+  m_EditorClassIdentifier: Project.Player::Project.Player.PlayerControllerSettings
+  profile0:
+    speed: 8
+    acceleration: 34
+    braking: 38
+    jumpHeight: 0
+    riseGravity: 42
+    fallGravity: 60
+    terminal: 40
+    airAcceleration: 3
+    airControl: 0.4
+    slideDrag: 8
+    diveSpeed: 0
+    wallSpeed: 0
+  profile1:
+    speed: 14
+    acceleration: 55
+    braking: 48
+    jumpHeight: 2.1
+    riseGravity: 28
+    fallGravity: 40
+    terminal: 28
+    airAcceleration: 12
+    airControl: 1.8
+    slideDrag: 5
+    diveSpeed: 19
+    wallSpeed: 13
+  profile2:
+    speed: 12
+    acceleration: 52
+    braking: 46
+    jumpHeight: 2.8
+    riseGravity: 21
+    fallGravity: 30
+    terminal: 20
+    airAcceleration: 16
+    airControl: 2.6
+    slideDrag: 4
+    diveSpeed: 18
+    wallSpeed: 12
+  profile3:
+    speed: 10
+    acceleration: 50
+    braking: 42
+    jumpHeight: 3.5
+    riseGravity: 15
+    fallGravity: 22
+    terminal: 14
+    airAcceleration: 20
+    airControl: 3.4
+    slideDrag: 3
+    diveSpeed: 17
+    wallSpeed: 11
+  tickRate: 120
+  radius: 0.36
+  height: 1.85
+  lowHeight: 0.9
+  skin: 0.015
+  snap: 0.27
+  step: 0.36
+  slopeLimit: 48
+  friction: 1.2
+  turn: 10
+  overspeedDrag: 1.6
+  softLimit: 21
+  softDrag: 2
+  hardLimit: 36
+  coyote: 0.105
+  buffer: 0.13
+  cut: 0.46
+  slideEntry: 6
+  slideExit: 2
+  slideTurn: 1.65
+  slideGravity: 26
+  slideBonus: 1.5
+  slideCooldown: 0.38
+  landingSlide: 0.38
+  diveLift: 4
+  diveCarry: 0.35
+  diveCooldown: 0.75
+  diveControl: 0.25
+  wallReach: 0.16
+  wallTilt: 15
+  wallLift: 11
+  wallInfluence: 0.42
+  wallCarry: 0.88
+  wallLock: 0.22
+  wallChange: 105
+  killY: -12
+  respawnDelay: 1.6
+  sensitivityX: 0.115
+  sensitivityY: 0.095
+  minPitch: -55
+  maxPitch: 78
+  startPitch: 13
+  distance: 5.6
+  pivotHeight: 1.54
+  offset: 0
+  aimOffset: 0.87
+  aimHeight: 1.63
+  aimDistance: 3.1
+  aimBlend: 11
+  cameraRadius: 0.24
+  recovery: 13
+  baseFov: 70
+  maxFov: 85
+  fovSpeed: 23
+  fovResponse: 7
+  aimFov: 58
+  faceRate: 900
+  trail: 0.026
+  maxTrail: 0.55
+  spring: 95
+  damping: 16
+  bob: 0.062
+  bobRate: 2.6
+  fadeRadius: 0.55
+  fadeDepth: 1.25
+  solids:
+    serializedVersion: 2
+    m_Bits: 4294967291
+  iterations: 5
+  autoRespawn: 1
+  refill: 1
