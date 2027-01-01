@@ -1,0 +1,7 @@
+{
+    "name": "Project.Gameplay",
+    "rootNamespace": "Project.Gameplay",
+    "references": [
+        "Project.Core"
+    ]
+}

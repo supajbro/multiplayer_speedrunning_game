@@ -1,0 +1,8 @@
+{
+    "name": "Project.Editor",
+    "rootNamespace": "Project.Editor",
+    "references": [],
+    "includePlatforms": [
+        "Editor"
+    ]
+}
