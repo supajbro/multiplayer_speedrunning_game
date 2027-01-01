@@ -1758,6 +1758,7 @@ GameObject:
   - component: {fileID: 1362310114187992062}
   - component: {fileID: 2369503056815434315}
   - component: {fileID: 8523974543955775411}
+  - component: {fileID: 7456633297011184235}
   m_Layer: 2
   m_Name: Runner
   m_TagString: Untagged
@@ -1851,6 +1852,19 @@ MonoBehaviour:
   view: {fileID: 398436994463598553}
   orbit: {fileID: 7438841491169058080}
   hud: {fileID: 8523974543955775411}
+--- !u!114 &7456633297011184235
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7097504533987100473}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cf099b9315bc43c9bc38afd655ed0706, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Project.Player::Project.Player.DartPistol
+  controls: {fileID: 2369503056815434315}
 --- !u!114 &8523974543955775411
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2654,7 +2668,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: da3d4e11118b60540a765a02e4a878cc, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

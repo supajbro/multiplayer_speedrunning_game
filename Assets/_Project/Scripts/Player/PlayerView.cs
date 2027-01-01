@@ -17,6 +17,16 @@ namespace Project.Player
         static readonly int Tint = Shader.PropertyToID("_BaseColor");
         Vector3 lag, velocity;
         float phase;
+        readonly int[] slots = { 0, 1, 2 };
+
+        // Keep the motor's count-only state while removing the specific balloon hit.
+        internal void HideBalloon(int index, int count)
+        {
+            int slot = System.Array.IndexOf(slots, index);
+            slots[slot] = slots[count - 1];
+            slots[count - 1] = index;
+            balloons[index].enabled = strings[index].enabled = false;
+        }
 
         // Follow the sockets after Unity has evaluated the current animation.
         void LateUpdate()
@@ -54,9 +64,10 @@ namespace Project.Player
             velocity = (velocity + (goal - lag) * (c.spring * dt)) / (1 + dt * (c.damping + c.spring * dt));
             lag += velocity * dt;
             phase = Mathf.Repeat(phase + dt * c.bobRate, 2 * Mathf.PI);
-            for (int i = 0; i < targets.Length; i++)
+            for (int slot = 0; slot < targets.Length; slot++)
             {
-                bool visible = i < state.balloons;
+                int i = slots[slot];
+                bool visible = slot < state.balloons;
                 balloons[i].enabled = strings[i].enabled = visible;
                 Vector3 pos = transform.TransformPoint(rest[i]) + lag + Vector3.up *
                     (Mathf.Sin(phase + i * 2 * Mathf.PI / targets.Length) * c.bob - (state.low ? c.height - c.lowHeight : 0));

@@ -14,6 +14,7 @@ namespace Project.Player
         sealed class Racer
         {
             public PlayerMotor motor;
+            public DartPistol pistol;
             public Transform grid;
             public RooftopBot bot;
             public PlayerView view;
@@ -34,7 +35,7 @@ namespace Project.Player
         {
             local = runner.GetComponent<LocalPlayerInput>();
             rate = Mathf.RoundToInt(runner.settings.tickRate);
-            field[0] = new Racer { motor = runner, grid = start, name = "YOU" };
+            field[0] = new Racer { motor = runner, pistol = runner.GetComponent<DartPistol>(), grid = start, name = "YOU" };
             rivals = new GameObject("Rivals").transform;
             rivals.SetParent(transform, false);
             // Configure clones before any local input, camera or listener can start.
@@ -73,7 +74,7 @@ namespace Project.Player
             label.rectTransform.anchorMin = label.rectTransform.anchorMax = label.rectTransform.pivot = Vector2.one * .5f;
             field[slot] = new Racer
             {
-                motor = m, grid = start.parent.Find(grid), view = controls.view,
+                motor = m, pistol = m.GetComponent<DartPistol>(), grid = start.parent.Find(grid), view = controls.view,
                 bot = new RooftopBot(m, slot), label = label,
                 name = $"<color={tint}>{title.ToUpperInvariant()}</color>"
             };
@@ -96,6 +97,7 @@ namespace Project.Player
                 r.next = r.finish = 0;
                 r.progress = 0;
                 r.motor.spawn = r.grid;
+                r.pistol.ResetRace(r.bot != null, i == 0 ? 0 : 4 + i * .7f);
                 r.motor.Restore(new MovementState
                 {
                     position = r.grid.position, rotation = r.grid.rotation, aim = r.grid.forward,
@@ -134,6 +136,7 @@ namespace Project.Player
                 if (r.next == gates.Length)
                 {
                     r.finish = ticks;
+                    r.pistol.Finish();
                     if (r.bot == null) local.HoldMovement = true;
                 }
                 else
@@ -158,6 +161,7 @@ namespace Project.Player
             {
                 if (r.bot == null) continue;
                 var s = r.motor.Capture();
+                r.pistol.PoseBot(ref s);
                 r.view.Present(s.position, s.rotation, s, Time.deltaTime);
                 var screen = camera.WorldToScreenPoint(s.position + Vector3.up * 3.95f);
                 r.label.enabled = screen.z > 1 && screen.z < 55 && screen.y < Screen.height * .9f;

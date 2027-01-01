@@ -14,11 +14,16 @@ namespace Project.Player
         double remainder, elapsed;
         float yaw, pitch;
         internal bool HoldMovement { get; set; }
+        internal bool Fire { get; private set; }
+        bool releasedCursor;
+        float raiseUntil;
         internal event System.Action AfterTick;
 
         internal void ResetView()
         {
             input = default;
+            Fire = false;
+            raiseUntil = 0;
             remainder = 0;
             previous = motor.Capture();
             yaw = previous.rotation.eulerAngles.y;
@@ -38,17 +43,28 @@ namespace Project.Player
             var c = motor.settings;
             var keys = Keyboard.current;
             var mouse = Mouse.current;
-            if (keys != null && keys.escapeKey.wasPressedThisFrame) Cursor.lockState = CursorLockMode.None;
+            Fire = false;
+            if (keys != null && keys.escapeKey.wasPressedThisFrame)
+            {
+                releasedCursor = true;
+                Cursor.lockState = CursorLockMode.None;
+            }
             if (mouse != null)
             {
-                if (mouse.rightButton.wasPressedThisFrame) Cursor.lockState = CursorLockMode.Locked;
+                if (mouse.rightButton.wasPressedThisFrame || mouse.leftButton.wasPressedThisFrame)
+                {
+                    releasedCursor = false;
+                    Cursor.lockState = CursorLockMode.Locked;
+                }
+                Fire = !HoldMovement && !releasedCursor && (mouse.leftButton.isPressed || mouse.leftButton.wasPressedThisFrame);
+                if (Fire) raiseUntil = Time.time + .35f;
                 if (Cursor.lockState == CursorLockMode.Locked)
                 {
                     var delta = mouse.delta.ReadValue();
                     yaw = Mathf.Repeat(yaw + delta.x * c.sensitivityX, 360);
                     pitch = Mathf.Clamp(pitch - delta.y * c.sensitivityY, c.minPitch, c.maxPitch);
                 }
-                input.aiming = mouse.rightButton.isPressed;
+                input.aiming = mouse.rightButton.isPressed || Time.time < raiseUntil;
             }
             var look = Quaternion.Euler(pitch, yaw, 0);
             input.aim = look * Vector3.forward;
@@ -96,7 +112,10 @@ namespace Project.Player
             var state = motor.Capture();
             float alpha = (float)(remainder / tick);
             Vector3 feet = Vector3.Lerp(previous.position, state.position, alpha);
-            orbit.Present(feet, look, state, dt);
+            // Hip fire raises the arm without moving the reticle into shoulder zoom.
+            var cameraState = state;
+            cameraState.aiming = mouse != null && mouse.rightButton.isPressed;
+            orbit.Present(feet, look, cameraState, dt);
             view.Present(feet, Quaternion.Slerp(previous.rotation, state.rotation, alpha), state, dt);
         }
 

@@ -44,7 +44,6 @@ namespace Project.Player
             aimWeight = Mathf.MoveTowards(aimWeight, aiming ? 1 : 0, dt * 10);
             animator.SetLayerWeight(1, aimWeight);
             animator.SetFloat(Pitch, Mathf.Asin(Mathf.Clamp(state.aim.y, -1, 1)) * Mathf.Rad2Deg);
-            if (pistol.activeSelf != (aimWeight > .35f)) pistol.SetActive(aimWeight > .35f);
 
             if (!initialized) previous = state;
             hold -= dt;
